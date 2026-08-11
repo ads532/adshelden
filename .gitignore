@@ -6,3 +6,4 @@ scratch_thumbs/
 .DS_Store
 tasks/
 assets/leadmagnet.png
+build/

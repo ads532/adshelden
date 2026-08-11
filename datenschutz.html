@@ -7,13 +7,7 @@
 <meta name="theme-color" content="#16243D">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config={theme:{extend:{colors:{ink:{DEFAULT:'#16243D'},teal:{DEFAULT:'#00B1B7',700:'#0b7f84'},gold:{DEFAULT:'#FBBC0C'},paper:{DEFAULT:'#F6F8F9'},muted:{DEFAULT:'#5D6B7F'}},fontFamily:{body:['Inter','sans-serif'],head:['"Plus Jakarta Sans"','sans-serif']},maxWidth:{prose:'760px'}}}}
-</script>
+<link rel="stylesheet" href="assets/app.css">
 <style>
   :root{ --line:rgba(22,36,61,.10); }
   body{ font-family:'Inter',sans-serif; color:#16243D; background:#F6F8F9; line-height:1.75; -webkit-font-smoothing:antialiased; }
@@ -89,9 +83,8 @@ tailwind.config={theme:{extend:{colors:{ink:{DEFAULT:'#16243D'},teal:{DEFAULT:'#
     <div class="todo">TODO: Eingesetztes E-Mail-Marketing-Tool nennen (z. B. Brevo, MailerLite, Kit/ConvertKit, ActiveCampaign) inkl. Anbieter, Sitz, AVV und Double-Opt-In-Verfahren.</div>
 
     <h2>6. Plugins und Tools</h2>
-    <h3>Google Fonts</h3>
-    <p>Diese Seite nutzt zur einheitlichen Darstellung von Schriftarten so genannte Google Fonts, die von Google bereitgestellt werden. Beim Aufruf einer Seite lädt dein Browser die benötigten Fonts, um Texte und Schriftarten korrekt anzuzeigen. Zu diesem Zweck muss der von dir verwendete Browser Verbindung zu den Servern von Google aufnehmen. Hierdurch erlangt Google Kenntnis darüber, dass über deine IP-Adresse diese Website aufgerufen wurde. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.</p>
-    <div class="todo">Empfehlung: Google Fonts <strong>lokal einbinden</strong> (self-hosted), um die Übertragung der IP-Adresse an Google zu vermeiden. Das reduziert das Abmahnrisiko deutlich. Sag Bescheid – ich stelle die Schriften auf lokale Einbindung um. Gleiches gilt für das aktuell per CDN geladene Tailwind-CSS.</div>
+    <h3>Schriftarten (lokal eingebunden)</h3>
+    <p>Diese Website bindet alle verwendeten Schriftarten <strong>lokal</strong> auf dem Server ein (self-hosted). Beim Aufruf der Seite werden dadurch <strong>keine</strong> Verbindungen zu Servern Dritter (z. B. Google Fonts) hergestellt und keine personenbezogenen Daten – insbesondere keine IP-Adresse – zu diesem Zweck an Dritte übertragen. Ebenso werden das Design-Framework (CSS) und alle sonstigen Gestaltungsmittel lokal ausgeliefert; die Seite lädt keine externen Skripte.</p>
 
     <h3>Google Ads / Analytics</h3>
     <div class="todo">TODO: Falls du auf dieser Website Conversion-Tracking, Google Analytics 4, Google Ads Remarketing oder den Google Tag Manager einsetzt, müssen diese hier ausführlich beschrieben und über ein Consent-Banner (Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO / § 25 TDDDG) eingebunden werden. Aktuell ist auf der Seite kein Tracking aktiv.</div>
@@ -136,7 +129,7 @@ tailwind.config={theme:{extend:{colors:{ink:{DEFAULT:'#16243D'},teal:{DEFAULT:'#
   <div class="ch-card">
     <div style="flex:1">
       <h4>Datenschutz &amp; Cookies</h4>
-      <p>Wir verwenden nur technisch notwendige Elemente. Mit &bdquo;Alle akzeptieren&ldquo; erlaubst du zusätzlich externe Schriftarten sowie künftige Marketing- und Statistik-Tools. Details findest du in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+      <p>Wir verwenden nur technisch notwendige Elemente – diese Seite lädt keine externen Schriften oder Skripte. Mit &bdquo;Alle akzeptieren&ldquo; erlaubst du künftige Marketing- und Statistik-Tools. Details in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
     </div>
     <div class="ch-btns">
       <button type="button" class="ch-sec" data-consent="essential">Nur notwendige</button>
