@@ -10,13 +10,8 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/app.css">
 
-<!-- ============================================================
-     TODO: Formular-Versand anbinden.
-     Aktuell zeigt das Formular nur eine Erfolgsmeldung (Demo).
-     Für echten Versand: <form action="DEINE_MAILERLITE/BREVO/
-     KIT_URL" method="post"> setzen ODER data-endpoint am <form>
-     eintragen (fetch-POST unten nutzt es automatisch).
-     ============================================================ -->
+<!-- Formular-Versand: läuft per fetch-POST direkt an Kit (Formular 9504388).
+     Kein Kit-Skript nötig. Feldnamen email_address / fields[first_name] gibt Kit vor. -->
 <style>
   :root{ --line:rgba(22,36,61,.10);
     --shadow-md:0 2px 4px rgba(22,36,61,.04), 0 16px 36px -14px rgba(22,36,61,.18);
@@ -39,6 +34,8 @@
   .btn-primary{ background:#00B1B7; color:#fff; padding:1.1rem 1.9rem; font-size:1.0625rem; box-shadow:var(--shadow-teal); }
   .btn-primary:hover{ background:#049aa0; transform:translateY(-3px); }
   .btn-primary:active{ transform:translateY(-1px); }
+  .form-error{ background:rgba(200,50,40,.08); border:1px solid rgba(200,50,40,.35); border-radius:12px; padding:.7rem .9rem; font-size:.875rem; line-height:1.5; color:#9B2C22; }
+  .form-error[hidden]{ display:none; }
   .imgwrap{ position:relative; overflow:hidden; border-radius:18px; background:#16243D; }
   .imgwrap img{ display:block; width:100%; height:100%; object-fit:cover; }
   .imgwrap .tint{ position:absolute; inset:0; mix-blend-mode:multiply; background:linear-gradient(135deg,rgba(0,177,183,.24),rgba(180,199,231,.12) 55%,rgba(251,188,12,.12)); }
@@ -150,15 +147,16 @@
       <h2 id="modal-title" class="mt-4 text-[1.4rem] font-extrabold text-ink">Wohin darf ich dir das Magazin senden?</h2>
       <p class="mt-2 text-[.9375rem] text-muted">Trag dich kurz ein – dein kostenloses Google-Ads-Magazin landet sofort in deinem Postfach.</p>
 
-      <form id="magForm" class="mt-6 space-y-4" novalidate>
+      <form id="magForm" action="https://app.kit.com/forms/9504388/subscriptions" method="post" class="mt-6 space-y-4" novalidate>
         <div class="field">
           <label for="mf-name">Dein Vorname</label>
-          <input id="mf-name" name="name" type="text" autocomplete="given-name" required placeholder="z. B. Christoph">
+          <input id="mf-name" name="fields[first_name]" type="text" autocomplete="given-name" required placeholder="z. B. Christoph">
         </div>
         <div class="field">
           <label for="mf-email">Deine E-Mail-Adresse</label>
-          <input id="mf-email" name="email" type="email" autocomplete="email" required placeholder="name@beispiel.de">
+          <input id="mf-email" name="email_address" type="email" autocomplete="email" required placeholder="name@beispiel.de">
         </div>
+        <p id="mf-error" class="form-error" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary w-full !py-3.5">
           Magazin jetzt kostenlos sichern
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -172,7 +170,7 @@
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </span>
       <h2 class="mt-4 text-[1.4rem] font-extrabold text-ink">Fast geschafft!</h2>
-      <p class="mt-2 text-[.9375rem] text-muted">Schau gleich in dein Postfach (und ggf. in den Spam-Ordner). Dein Google-Ads-Magazin ist unterwegs zu dir.</p>
+      <p class="mt-2 text-[.9375rem] text-muted">Bitte bestätige noch kurz deine E-Mail-Adresse: Klick dazu auf den Link in der E-Mail, die wir dir gerade geschickt haben (schau ggf. auch im Spam-Ordner). Danach bekommst du dein Google-Ads-Magazin.</p>
       <a href="index.html" class="btn btn-primary w-full !py-3.5 mt-6">Zurück zur Website</a>
     </div>
   </div>
@@ -219,19 +217,24 @@
     e.preventDefault();
     if (!form.checkValidity()){ form.reportValidity(); return; }
 
-    var endpoint = form.getAttribute('data-endpoint');
-    function showSuccess(){ wrap.hidden = true; ok.hidden = false; }
+    var btn = form.querySelector('button[type=submit]');
+    var err = document.getElementById('mf-error');
+    err.hidden = true;
+    btn.disabled = true; btn.style.opacity = '.7';
 
-    if (endpoint){
-      var btn = form.querySelector('button[type=submit]');
-      btn.disabled = true; btn.style.opacity = '.7';
-      fetch(endpoint, { method:'POST', body:new FormData(form) })
-        .then(function(){ showSuccess(); })
-        .catch(function(){ showSuccess(); }); // Demo: auch bei Fehler Erfolg zeigen
-    } else {
-      // Demo-Modus ohne angebundenen Dienst
-      showSuccess();
-    }
+    fetch(form.action, { method:'POST', headers:{ 'Accept':'application/json' }, body:new FormData(form) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d.status === 'success'){ wrap.hidden = true; ok.hidden = false; return; }
+        // Kit verlangt in Verdachtsfällen eine Sicherheitsabfrage auf eigener Seite
+        if (d.status === 'quarantined' && /^https:\/\/([a-z0-9-]+\.)*(kit|convertkit)\.com\//.test(d.url || '')){ window.location.href = d.url; return; }
+        throw new Error('Kit: ' + d.status);
+      })
+      .catch(function(){
+        err.textContent = 'Das hat leider nicht geklappt. Bitte prüfe deine E-Mail-Adresse und versuch es noch einmal.';
+        err.hidden = false;
+        btn.disabled = false; btn.style.opacity = '';
+      });
   });
 })();
 </script>
